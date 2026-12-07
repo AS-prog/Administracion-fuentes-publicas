@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fase 3: contrato de ingesta y planificador</title>
+    <meta name="description" content="Declarar la ingesta en la ficha y tener un comando que calcula qué toca y lo ejecuta, para que un cron baste." />
+    <!-- single:style v0.27.0 fonts=google sha256=2c15027af6d70640665e2c57de8c30c37871f319feafd0e57ccf47c1527efc98 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400..600&family=Newsreader:ital,wght@0,300..400;1,300..400&display=swap" />
+    <style>
+/* Delphos v0.27.0 · un solo fichero · generado por npm run build. No se edita a mano. */
+
+:root {
+  color-scheme: light;
+  --ink: #1f2be0;
+  --ground: #f0ebde;
+  --paper: #f0ebde;
+  --rule: rgba(31, 43, 224, .28);
+  --rule-soft: rgba(31, 43, 224, .14);
+  --grid: rgba(40, 38, 34, .1);
+  --muted: #3e48e0;
+  --accent: var(--ink);
+  --ok: #1f2be0;
+  --warn: #4951e0;
+  --stop: #4d55e0;
+  --solution: #17652f;
+  --solution-bg: #d8e4cf;
+  --pending-a: #8a4f00;
+  --pending-b: #6b3fa8;
+  --proposal: #b3261e;
+  --note-bg: #e3dfde;
+  --note-ink: #1f2be0;
+  --note-rule: rgba(31, 43, 224, .28);
+  --cube-top: var(--paper);
+  --cube-right: #cfcce0;
+  --cube-left: #e0dce0;
+  --cube-apex: var(--ink);
+  --series-1: #002e1e;
+  --series-2: #183082;
+  --series-3: #872015;
+  --series-4: #7d3682;
+  --series-5: #7e5700;
+  --series-6: #007096;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #f0ebde;
+    --ground: #090c3f;
+    --paper: #090c3f;
+    --rule: rgba(240, 235, 222, .30);
+    --rule-soft: rgba(240, 235, 222, .16);
+    --grid: rgba(240, 235, 222, .07);
+    --muted: #afadb1;
+    --accent: var(--ink);
+    --ok: #f0ebde;
+    --warn: #cdcac6;
+    --stop: #aba8ae;
+    --solution: #7fd69a;
+    --solution-bg: #0f3a3a;
+    --pending-a: #f0b85a;
+    --pending-b: #c5a3f5;
+    --proposal: #ff8a80;
+    --note-bg: #171949;
+    --note-ink: #f0ebde;
+    --note-rule: rgba(240, 235, 222, .30);
+    --cube-top: #262c86;
+    --cube-right: #151a5a;
+    --cube-left: #1d2270;
+    --cube-apex: #1f2be0;
+    --series-1: #00976b;
+    --series-2: #6e93ed;
+    --series-3: #f48573;
+    --series-4: #e598ea;
+    --series-5: #f7b94e;
+    --series-6: #9cdeff;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f0ebde;
+  --ground: #090c3f;
+  --paper: #090c3f;
+  --rule: rgba(240, 235, 222, .30);
+  --rule-soft: rgba(240, 235, 222, .16);
+  --grid: rgba(240, 235, 222, .07);
+  --muted: #afadb1;
+  --accent: var(--ink);
+  --ok: #f0ebde;
+  --warn: #cdcac6;
+  --stop: #aba8ae;
+  --solution: #7fd69a;
+  --solution-bg: #0f3a3a;
+  --pending-a: #f0b85a;
+  --pending-b: #c5a3f5;
+  --proposal: #ff8a80;
+  --note-bg: #171949;
+  --note-ink: #f0ebde;
+  --note-rule: rgba(240, 235, 222, .30);
+  --cube-top: #262c86;
+  --cube-right: #151a5a;
+  --cube-left: #1d2270;
+  --cube-apex: #1f2be0;
+  --series-1: #00976b;
+  --series-2: #6e93ed;
+  --series-3: #f48573;
+  --series-4: #e598ea;
+  --series-5: #f7b94e;
+  --series-6: #9cdeff;
+}
+
+@media print {
+  :root, :root[data-theme] {
+    --ink: #000;
+    --ground: #fff;
+    --paper: #fff;
+    --rule: #999;
+    --rule-soft: #ccc;
+    --grid: #eee;
+    --muted: #444;
+    --accent: #000;
+    --ok: #000;
+    --warn: #000;
+    --stop: #000;
+    --solution: #000;
+    --solution-bg: #fff;
+    --pending-a: #000;
+    --pending-b: #000;
+    --proposal: #000;
+    --note-bg: #fff;
+    --note-ink: #000;
+    --note-rule: #999;
+    --cube-top: var(--paper);
+    --cube-right: #cfcce0;
+    --cube-left: #e0dce0;
+    --cube-apex: var(--ink);
+    --series-1: #0a0a0a;
+    --series-2: #242424;
+    --series-3: #3a3a3a;
+    --series-4: #4e4e4e;
+    --series-5: #626262;
+    --series-6: #767676;
+  }
+}
+
+:root {
+  --t-1: .8125rem;
+  --t-2: .875rem;
+  --t-3: .9375rem;
+  --t-4: 1.0625rem;
+  --t-5: 1.125rem;
+  --t-6: 1.25rem;
+  --t-7: 1.35rem;
+  --t-8: 1.55rem;
+  --t-9: clamp(3rem, 5.65vw, 5.5rem);
+  --t-title: clamp(2.5rem, 5vw, 4.5rem);
+  --t-section: clamp(2.25rem, 4.4vw, 4rem);
+  --t-step: 2rem;
+  --t-h2: clamp(1.55rem, 3.4vw, 2.05rem);
+  --t-quote: clamp(1.35rem, 3vw, 1.7rem);
+  --lh-1: 1.02;
+  --lh-2: 1.08;
+  --lh-3: 1.1;
+  --lh-4: 1.15;
+  --lh-5: 1.18;
+  --lh-6: 1.2;
+  --lh-7: 1.3;
+  --lh-8: 1.45;
+  --lh-9: 1.5;
+  --lh-10: 1.55;
+  --lh-11: 1.6;
+  --lh-12: 1.7;
+  --ls-headline: -.018em;
+  --ls-id: -.01em;
+  --ls-entry: -.005em;
+  --ls-mono: .055em;
+  --s-1: .25rem;
+  --s-2: .5rem;
+  --s-3: .75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-7: 1.75rem;
+  --s-8: 2rem;
+  --s-9: 2.5rem;
+  --s-10: 3rem;
+  --s-11: 3.5rem;
+  --s-12: 4.5rem;
+  --s-13: 7rem;
+  --section: 3.25rem;
+  --r-1: 0;
+  --r-2: 0;
+  --measure: 36rem;
+  --measure-wide: 40rem;
+  --doc-width: 47rem;
+  --compare-width: 87.5rem;
+  --unit: 40px;
+  --grid-max: 100rem;
+  --grid-margin: clamp(1.25rem, 5vw, 6rem);
+  --measure-title: 22ch;
+  --measure-case-title: 24ch;
+  --measure-step: 30ch;
+  --measure-quote: 32ch;
+  --col-min: 14rem;
+  --nav-width: 16rem;
+  --nav-break: 56rem;
+  --control: 2.75rem;
+  --bp-mobile: 37.5rem;
+  --bp-nav: 34rem;
+  --unit-mobile: 28px;
+  --dur: .2s;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --line-accent: 2px solid var(--accent);
+  --line-major: 2px solid var(--ink);
+  --line-minor: 1px solid var(--ink);
+  --line-faint: 1px solid var(--rule);
+  --focus: 2px solid var(--accent);
+  --focus-offset: 3px;
+  --diagram-stroke: 1.4;
+  --slide-width: 1920px;
+  --slide-height: 1080px;
+  --slide-ratio: 16 / 9;
+  --slide-unit: 40px;
+  --slide-dot: 1.5px;
+  --slide-edge: 80px;
+  --slide-edge-inner: 160px;
+  --slide-pad-top: 120px;
+  --slide-pad-bottom: 120px;
+  --slide-gap-lg: 56px;
+  --slide-gap-md: 40px;
+  --slide-gap-sm: 24px;
+  --slide-gap-xs: 16px;
+  --slide-rule-top: 28px;
+  --slide-rule-bottom: 24px;
+  --slide-chrome-bottom: 52px;
+  --slide-t-numeral: 232px;
+  --slide-t-hero: 192px;
+  --slide-t-closing: 152px;
+  --slide-t-chapter: 120px;
+  --slide-t-quote: 96px;
+  --slide-t-headline: 88px;
+  --slide-t-callout: 48px;
+  --slide-t-row: 40px;
+  --slide-t-lede: 32px;
+  --slide-t-body: 28px;
+  --slide-t-body-dense: 24px;
+  --slide-t-label: 20px;
+  --slide-t-mono: 20px;
+  --slide-t-chrome: 18px;
+  --slide-glitch-compact: 320px;
+  --slide-glitch-cover: 640px;
+  --slide-qr: 80px;
+  --slide-dur: 280ms;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 37.5rem) { :root { --unit: 28px; } }
+
+:root {
+  --f-display: var(--font-display);
+  --f-body:    var(--font-body);
+  --f-mono:    var(--font-mono);
+}
+
+* { box-sizing: border-box; }
+html { scrollbar-color: var(--rule) transparent; caret-color: var(--accent); }
+::selection { background: var(--accent); color: var(--ground); }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  
+  background-image: radial-gradient(circle, var(--grid) 1px, transparent 2px);
+  background-size: var(--unit) var(--unit);
+  background-position: calc(50% - var(--unit) / 2) calc(var(--unit) / -2);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--t-4);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; margin: 0; text-wrap: balance; letter-spacing: var(--ls-headline); }
+h1 { font-size: var(--t-9); line-height: var(--lh-1); font-weight: 300; }
+h2 { font-size: var(--t-h2); line-height: var(--lh-5); }
+h3 { font-size: var(--t-6); line-height: var(--lh-7); }
+h1 em, h2 em { font-style: italic; }
+
+.h-id      { font-family: var(--f-mono); font-size: var(--t-4); font-weight: 500; letter-spacing: var(--ls-id); }
+.h-entry { font-family: var(--f-body); font-size: var(--t-4); font-weight: 500; letter-spacing: var(--ls-entry); }
+
+p { margin: 0; max-width: var(--measure); }
+.lede { font-size: var(--t-5); color: var(--muted); line-height: var(--lh-10); }
+.metrics { font-family: var(--f-mono); font-size: var(--t-2); color: var(--muted); line-height: var(--lh-11); max-width: var(--measure-wide); }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: var(--focus); outline-offset: var(--focus-offset); border-radius: var(--r-1); }
+hr { border: 0; border-top: 1px solid var(--rule); margin: var(--s-11) 0 0; }
+
+blockquote { margin: 0; font-family: var(--f-display); font-weight: 300; font-size: var(--t-quote); line-height: var(--lh-8); max-width: var(--measure-quote); }
+.quote-compact { font-size: var(--t-6); line-height: var(--lh-9); max-width: var(--measure); }
+.attrib { font-size: var(--t-2); color: var(--muted); margin-top: var(--s-4); }
+
+figure { margin: 0; }
+figure svg { display: block; width: 100%; max-width: 100%; height: auto; }
+figcaption { font-size: var(--t-2); color: var(--muted); margin-top: var(--s-4); line-height: var(--lh-10); max-width: var(--measure-wide); }
+figcaption strong { color: var(--ink); font-weight: 600; }
+.d-box  { fill: none; stroke: currentColor; stroke-width: var(--diagram-stroke); }
+.d-fill { fill: var(--ground); stroke: currentColor; stroke-width: var(--diagram-stroke); }
+.d-line { stroke: currentColor; stroke-width: var(--diagram-stroke); fill: none; }
+.d-dash { stroke: currentColor; stroke-width: var(--diagram-stroke); fill: none; stroke-dasharray: 4 4; opacity: .7; }
+.d-t    { fill: currentColor; font-family: var(--f-body); font-size: 13px; }
+
+.d-solution  { color: var(--solution); }
+.d-pending-a { color: var(--pending-a); }
+.d-pending-b { color: var(--pending-b); }
+
+.d-new { color: var(--proposal); }
+.d-tm   { fill: currentColor; font-family: var(--f-mono); font-size: 12.5px; }
+.d-sm   { fill: currentColor; font-family: var(--f-body); font-size: 12.5px; } 
+.d-mid  { text-anchor: middle; }
+.d-end  { text-anchor: end; }
+
+.d-bar  { fill: currentColor; }                        
+.d-mask { fill: var(--ground); }                       
+.d-wash-1 { fill: currentColor; fill-opacity: .08; }   
+.d-wash-2 { fill: currentColor; fill-opacity: .2; }    
+.d-wash-3 { fill: currentColor; fill-opacity: .4; }    
+.d-wash-4 { fill: currentColor; fill-opacity: .65; }   
+.g-stop { color: var(--stop); }
+.g-warn { color: var(--warn); }
+.g-ok   { color: var(--ok); }
+.figwrap { background: var(--paper); border-radius: var(--r-2); padding: var(--s-7) var(--s-5) var(--s-6); margin-top: var(--s-7); }
+.figwrap figcaption { margin-top: var(--s-4); }
+
+pre { margin: var(--s-3) 0 0; overflow-x: auto; font-family: var(--f-mono); font-size: var(--t-1); line-height: var(--lh-12); background: var(--ground); border-radius: var(--r-1); padding: var(--s-4); color: var(--ink); }
+code { font-family: var(--f-mono); font-size: .875em; }
+
+.hl-k { color: var(--accent); }
+.hl-s { color: var(--ok); }
+.hl-n { color: var(--stop); font-weight: 500; }
+.hl-c { color: var(--muted); font-style: italic; }
+
+.note { background: var(--note-bg); color: var(--note-ink); border-top: 2px solid var(--note-rule); border-radius: 0 0 var(--r-1) var(--r-1); padding: var(--s-3) var(--s-4); margin-top: var(--s-5); font-size: var(--t-2); line-height: var(--lh-10); max-width: var(--measure-wide); }
+.note b { display: block; font-size: var(--t-1); font-weight: 600; margin-bottom: var(--s-1); }
+
+.btn { display: inline-block; font-family: var(--f-body); font-size: var(--t-4); font-weight: 500; padding: var(--s-3) var(--s-5); border-radius: var(--r-2); text-decoration: none; background: var(--ink); color: var(--ground); border: 1px solid var(--ink); transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.btn:hover { opacity: .88; transform: translateY(-1px); }
+.btn-quiet { background: transparent; color: var(--ink); border-color: var(--rule); }
+.btn-quiet:hover { border-color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .001ms !important; }
+}
+
+.eyebrow { font-family: var(--f-mono); font-size: var(--t-1); line-height: var(--lh-9); text-transform: uppercase; letter-spacing: var(--ls-mono); margin: 0 0 var(--s-5); }
+
+@media print {
+  body { background-image: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .note { display: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-family: var(--f-mono); font-size: var(--t-1); word-break: break-all; }
+  pre { white-space: pre-wrap; overflow: visible; }
+  pre, figure, blockquote { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+
+.doc {
+  width: min(100% - 2 * var(--grid-margin), var(--doc-width));
+  width: round(down, min(100% - 2 * var(--grid-margin), var(--doc-width)), var(--unit));
+  margin: 0 auto;
+  padding-bottom: var(--s-13);
+}
+
+.doc-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap;
+  border-top: var(--line-major);
+  padding: var(--s-3) 0 var(--s-9);
+}
+.doc-brand { font-family: var(--f-mono); font-size: var(--t-1); line-height: var(--lh-9); text-transform: uppercase; letter-spacing: var(--ls-mono); color: var(--ink); text-decoration: none; }
+.doc-brand:hover { text-decoration: underline; }
+.doc-theme {
+  font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono);
+  background: transparent; color: var(--muted); border: var(--line-faint); border-radius: var(--r-2);
+  padding: var(--s-1) var(--s-3); min-height: var(--control); cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.doc-theme:hover { color: var(--ink); border-color: var(--ink); }
+
+.doc-header { display: grid; gap: var(--s-5); padding-bottom: var(--s-9); }
+.doc-header h1 { font-size: var(--t-title); line-height: var(--lh-2); max-width: var(--measure-title); }
+.doc-header .lede { max-width: var(--measure); }
+.doc-meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); margin: 0; font-size: var(--t-3); max-width: var(--measure-wide); }
+.doc-meta > div { display: flex; gap: var(--s-2); align-items: baseline; }
+.doc-meta dt { font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); color: var(--muted); }
+.doc-meta dd { margin: 0; }
+.doc-meta time { font-family: var(--f-mono); font-size: var(--t-2); }
+
+.doc-toc { border-top: var(--line-minor); padding: var(--s-4) 0 var(--s-6); margin-bottom: var(--s-6); max-width: var(--measure-wide); }
+.doc-toc h2 { font-family: var(--f-mono); font-size: var(--t-1); font-weight: 400; letter-spacing: var(--ls-mono); text-transform: uppercase; color: var(--muted); margin-bottom: var(--s-3); }
+.doc-toc ol { list-style: none; margin: 0; padding: 0; counter-reset: doc-toc; font-size: var(--t-3); }
+.doc-toc li { counter-increment: doc-toc; display: flex; gap: var(--s-3); padding: var(--s-1) 0; border-bottom: var(--line-faint); }
+.doc-toc li::before { content: counter(doc-toc, decimal-leading-zero); font-family: var(--f-mono); font-size: var(--t-1); color: var(--muted); padding-top: .1em; }
+.doc-toc a { text-decoration: none; }
+.doc-toc a:hover { text-decoration: underline; }
+
+.doc-prose > * + * { margin-top: var(--s-5); }
+.doc-prose > h2 { border-top: var(--line-minor); padding-top: var(--s-6); margin-top: var(--section); font-size: var(--t-h2); max-width: var(--measure-title); }
+.doc-prose > h3 { margin-top: var(--s-9); }
+.doc-prose > h4 { font-family: var(--f-body); font-size: var(--t-4); font-weight: 600; margin: var(--s-7) 0 0; letter-spacing: var(--ls-entry); }
+.doc-prose > h5, .doc-prose > h6 { font-family: var(--f-mono); font-size: var(--t-1); font-weight: 400; text-transform: uppercase; letter-spacing: var(--ls-mono); color: var(--muted); margin: var(--s-6) 0 0; }
+.doc-prose > h2 + *, .doc-prose > h3 + *, .doc-prose > h4 + *, .doc-prose > h5 + *, .doc-prose > h6 + * { margin-top: var(--s-3); }
+.doc-prose p { max-width: var(--measure); }
+.doc-prose strong { font-weight: 600; }
+.doc-prose ul, .doc-prose ol { margin: 0; padding-left: var(--s-6); max-width: var(--measure); }
+.doc-prose li + li { margin-top: var(--s-2); }
+.doc-prose li > ul, .doc-prose li > ol { margin-top: var(--s-2); }
+.doc-prose li::marker { color: var(--muted); font-family: var(--f-mono); font-size: var(--t-2); }
+.doc-prose ul.contains-task-list, .doc-prose ul:has(> li > input[type="checkbox"]) { list-style: none; padding-left: 0; }
+.doc-prose li > input[type="checkbox"] { appearance: none; width: var(--s-4); height: var(--s-4); margin: 0 var(--s-2) 0 0; vertical-align: -.15em; border: var(--line-minor); border-radius: var(--r-1); background: transparent; }
+.doc-prose li > input[type="checkbox"]:checked { background: var(--ink); box-shadow: inset 0 0 0 2px var(--ground); }
+.doc-prose dl { max-width: var(--measure); margin: 0; }
+.doc-prose dt { font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); margin-top: var(--s-4); }
+.doc-prose dd { margin: var(--s-1) 0 0; }
+.doc-prose hr { margin: var(--s-11) 0 0; }
+.doc-prose img { display: block; max-width: 100%; height: auto; border-radius: var(--r-2); }
+.doc-prose kbd { font-family: var(--f-mono); font-size: var(--t-1); padding: 0 var(--s-1); border: var(--line-faint); border-bottom-width: 2px; border-radius: var(--r-1); }
+.doc-prose mark { background: var(--note-bg); color: var(--note-ink); padding: 0 var(--s-1); }
+.doc-prose abbr[title] { text-decoration: underline dotted; text-underline-offset: .2em; }
+.doc-prose sup, .doc-prose sub { font-size: .75em; line-height: 0; }
+.doc-prose a[href^="http"]:not([href*="andresrsotelo.dev"])::after { content: " ↗"; font-size: .8em; }
+
+.doc-prose pre { margin-top: var(--s-5); background: var(--note-bg); color: var(--note-ink); border-top: var(--line-faint); max-width: var(--doc-width); }
+.doc-prose :not(pre) > code { background: var(--note-bg); padding: 0 var(--s-1); border-radius: var(--r-1); }
+.code-title { font-family: var(--f-mono); font-size: var(--t-1); color: var(--muted); margin: var(--s-5) 0 0; padding-bottom: var(--s-1); border-bottom: var(--line-faint); max-width: var(--doc-width); }
+.code-title + pre { margin-top: 0; border-top: 0; }
+
+.doc-prose blockquote { font-size: var(--t-6); line-height: var(--lh-9); max-width: var(--measure); border-left: var(--line-minor); padding-left: var(--s-5); }
+.doc-prose blockquote > * + * { margin-top: var(--s-3); }
+.doc-prose blockquote p { font: inherit; }
+.pull-quote { font-size: var(--t-quote); line-height: var(--lh-8); max-width: var(--measure-quote); border-left: 0; padding-left: 0; }
+.pull-quote .attrib { font-family: var(--f-body); font-size: var(--t-2); color: var(--muted); font-style: normal; }
+
+.doc-prose table { border-collapse: collapse; width: 100%; max-width: var(--doc-width); font-size: var(--t-3); line-height: var(--lh-9); }
+.doc-prose caption { text-align: left; font-size: var(--t-2); color: var(--muted); padding-bottom: var(--s-2); caption-side: top; }
+.doc-prose th, .doc-prose td { text-align: left; vertical-align: top; padding: var(--s-2) var(--s-4) var(--s-2) 0; }
+.doc-prose th:last-child, .doc-prose td:last-child { padding-right: 0; }
+.doc-prose thead th { font-family: var(--f-mono); font-size: var(--t-1); font-weight: 400; text-transform: uppercase; letter-spacing: var(--ls-mono); color: var(--muted); border-bottom: var(--line-minor); }
+.doc-prose tbody td, .doc-prose tbody th { border-bottom: var(--line-faint); }
+.doc-prose tbody th { font-weight: 500; }
+.doc-prose td.num, .doc-prose th.num, .doc-prose td[align="right"], .doc-prose th[align="right"] { text-align: right; font-variant-numeric: tabular-nums; }
+.doc-prose td code { white-space: nowrap; }
+.table-wrap { overflow-x: auto; max-width: var(--doc-width); }
+.table-wrap table { min-width: var(--measure-wide); }
+
+.doc-prose figure { max-width: var(--doc-width); }
+.doc-prose .figwrap { background: transparent; padding: var(--s-6) 0 0; border-top: var(--line-faint); }
+
+.doc-prose details { border-top: var(--line-faint); border-bottom: var(--line-faint); padding: var(--s-3) 0; max-width: var(--measure); }
+.doc-prose summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; font-size: var(--t-3); }
+.doc-prose details[open] summary { margin-bottom: var(--s-3); }
+.doc-prose details > * + * { margin-top: var(--s-3); }
+
+.notice {
+  background: var(--note-bg); color: var(--note-ink);
+  border-top: 2px solid var(--note-rule); border-radius: 0 0 var(--r-1) var(--r-1);
+  padding: var(--s-3) var(--s-4); font-size: var(--t-2); line-height: var(--lh-10); max-width: var(--measure-wide);
+}
+.notice > * + * { margin-top: var(--s-2); }
+.notice p { max-width: none; }
+.notice-title { display: block; font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); margin-bottom: var(--s-1); }
+
+.notice-important, .notice-risk { border-top-color: var(--ink); }
+.notice-risk .notice-title::before { content: "⚠ "; }
+
+.notice-pending { background: transparent; border: 1px dashed var(--rule); border-top: 2px dashed var(--ink); }
+
+.tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: var(--t-1); line-height: var(--lh-9); letter-spacing: var(--ls-mono); text-transform: uppercase; padding: var(--s-1) var(--s-2); border: var(--line-faint); border-radius: var(--r-2); color: var(--muted); text-decoration: none; }
+a.tag:hover { color: var(--ink); border-color: var(--ink); }
+.tag-solid { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+.collection { list-style: none; margin: 0; padding: 0; border-top: var(--line-minor); max-width: var(--doc-width); }
+.collection li { border-bottom: var(--line-faint); padding: var(--s-4) 0; display: grid; gap: var(--s-1); }
+.collection .collection-title { font-family: var(--f-display); font-size: var(--t-6); line-height: var(--lh-7); letter-spacing: var(--ls-headline); text-decoration: none; }
+.collection .collection-title:hover { text-decoration: underline; }
+.collection p { font-size: var(--t-3); color: var(--muted); }
+.collection .meta { font-family: var(--f-mono); font-size: var(--t-1); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+
+.doc-footer { border-top: var(--line-major); margin-top: var(--s-12); padding-top: var(--s-4); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-8); font-size: var(--t-1); color: var(--muted); }
+
+.doc-compare { display: grid; grid-template-columns: 1fr; gap: var(--s-6); }
+.doc-compare-col { min-width: 0; }
+.doc-compare-label { font-family: var(--f-mono); font-size: var(--t-2); margin: 0 0 var(--s-3); padding-bottom: var(--s-2); border-bottom: var(--line-faint); }
+
+.doc-new, tr.doc-new td, tr.doc-new code { color: var(--proposal); }
+@media (min-width: 62.5rem) {
+  .doc-compare { grid-template-columns: 1fr 1fr; width: min(var(--compare-width), 100vw - 2 * var(--grid-margin)); position: relative; left: 50%; transform: translateX(-50%); }
+  .lib .doc-compare { width: min(var(--compare-width), 100vw - var(--nav-width) - var(--s-9) - var(--grid-margin)); left: 0; transform: none; }
+}
+
+@media (max-width: 37.5rem) {
+  .doc-meta { flex-direction: column; gap: var(--s-2); }
+  .doc-prose table { font-size: var(--t-2); }
+}
+
+.doc-path { min-width: 0; display: grid; gap: var(--s-7); align-content: start; }
+.doc-path [data-slot="label"] { font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); color: var(--muted); }
+.doc-q[data-state="done"] [data-slot="chip"], .doc-state[data-state="done"] { color: var(--solution); }
+.doc-q[data-state="open"] [data-slot="chip"], .doc-state[data-state="open"] { color: var(--pending-a); }
+.doc-q[data-state="note"] [data-slot="chip"], .doc-state[data-state="note"] { color: var(--pending-b); }
+.doc-q[data-state="left"] [data-slot="chip"], .doc-state[data-state="left"] { color: var(--muted); }
+.doc-round { display: grid; gap: var(--s-5); min-width: 0; }
+.doc-round > header { padding-bottom: var(--s-3); border-bottom: var(--line-major); }
+.doc-q { display: grid; gap: var(--s-4); min-width: 0; padding-top: var(--s-5); border-top: var(--line-minor); scroll-margin-top: var(--s-5); }
+.doc-q > header { display: flex; justify-content: space-between; gap: var(--s-3); align-items: center; }
+.doc-q > button { justify-self: start; }
+.doc-path [data-slot="id"] { font-family: var(--f-mono); font-size: var(--t-2); font-weight: 500; }
+.doc-path [data-slot="chip"] { font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: var(--ls-mono); padding: 0 var(--s-2); border: 1px solid currentColor; }
+.doc-path [data-slot="recommendation"] { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); background: var(--note-bg); color: var(--note-ink); border-left: var(--line-major); }
+.doc-path [data-slot="accept"] { display: flex; align-items: center; gap: var(--s-3); font-weight: 500; cursor: pointer; }
+.doc-path [data-slot="accept"] input { appearance: none; flex: none; width: var(--s-5); height: var(--s-5); margin: 0; border: var(--line-major); cursor: pointer; }
+.doc-path [data-slot="accept"] input:checked { background: var(--ink); box-shadow: inset 0 0 0 var(--s-1) var(--ground); }
+.doc-path [data-slot="field"] { display: grid; gap: var(--s-1); }
+.doc-path [data-slot="drawing"] { padding: var(--s-4); border: 1px dashed var(--pending-a); color: var(--pending-a); max-width: none; }
+.doc-path textarea { box-sizing: border-box; width: 100%; padding: var(--s-2) var(--s-3); font: inherit; color: var(--ink); background: transparent; border: var(--line-faint); border-bottom: var(--line-minor); border-radius: var(--r-1); resize: vertical; }
+.doc-path [data-slot="diagram"] { padding: var(--s-5); border: var(--line-faint); overflow-x: auto; }
+.doc-path [data-slot="diagram"] svg { width: auto; }
+
+@media print {
+  .doc { width: 100%; padding-bottom: 0; }
+  .doc-bar .doc-theme, .doc-toc, .notice-pending { display: none; }
+  .doc-prose pre, .doc-prose table, .doc-prose figure, .notice, .doc-prose blockquote { break-inside: avoid; }
+  .doc-prose pre, .notice, .doc-prose :not(pre) > code, .doc-prose mark { background: transparent; }
+  .doc-prose pre { border: var(--line-faint); padding: var(--s-3); }
+  .tag-solid { background: transparent; color: var(--ink); }
+}
+
+.doc {
+  padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
+}
+</style>
+    <!-- /single:style -->
+    <script>
+      try {
+        var t = localStorage.getItem('tema');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div class="doc">
+      <header class="doc-bar">
+        <span class="doc-brand">Administracion-fuentes-publicas / arquitectura / fases</span>
+        <button class="doc-theme" type="button" aria-label="Cambiar tema">Tema</button>
+      </header>
+
+      <header class="doc-header">
+        <h1>Fase 3: contrato de ingesta y planificador</h1>
+        <p class="lede">Declarar la ingesta en la ficha y tener un comando que calcula qué toca y lo ejecuta, para que un cron baste.</p>
+        <dl class="doc-meta">
+          <div><dt>Fecha</dt><dd><time datetime="2026-12-07">2026-12-07</time></dd></div>
+          <div><dt>Estado</dt><dd>borrador</dd></div>
+          <div><dt>Fase</dt><dd>3 de 7</dd></div>
+          <div><dt>Depende de</dt><dd>fases 1 y 2</dd></div>
+          <div><dt>Decisiones</dt><dd>D01, D02</dd></div>
+          <div><dt>Código</dt><dd>Administracion-fuentes-publicas@653ed55</dd></div>
+        </dl>
+      </header>
+
+      <nav class="doc-toc" aria-label="Índice">
+        <h2>Índice</h2>
+        <ol>
+          <li><a href="#resultado">Resultado</a></li>
+          <li><a href="#alcance">Alcance</a></li>
+          <li><a href="#diseno">Diseño</a></li>
+          <li><a href="#tareas">Tareas</a></li>
+          <li><a href="#comprobacion">Cómo se comprueba</a></li>
+          <li><a href="#riesgos">Riesgos</a></li>
+          <li><a href="#pendiente">Pendiente</a></li>
+        </ol>
+      </nav>
+
+      <article class="doc-prose">
+        <h2 id="resultado">Resultado</h2>
+<p>Las cinco fichas del almacén llevan un bloque <code>ingest</code>. <code>fuentes-ingesta due</code> lista las particiones pendientes y <code>fuentes-ingesta run</code> las ejecuta. Una línea de cron mantiene el almacén al día y recupera sola los días perdidos.</p>
+        <h2 id="alcance">Alcance</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Entra</th><th>Queda fuera</th></tr></thead>
+<tbody>
+<tr><td><code>ingest</code> en <code>schema/source.schema.json</code> y su vocabulario</td><td>Flujo de GitHub Actions para ingerir: sin almacenamiento común no tiene dónde escribir (fase 7)</td></tr>
+<tr><td>Bloque <code>ingest</code> en cinco fichas</td><td>Las comprobaciones de <code>ingest.checks</code> (fase 4); aquí solo se validan</td></tr>
+<tr><td><code>scripts/ingesta.py</code> y el comando <code>fuentes-ingesta</code></td><td>Runner residencial como infraestructura (fase 7); aquí solo el campo</td></tr>
+<tr><td>Ejemplo de cron en <code>guides/almacen.md</code></td><td>Fuentes nuevas (fase 6)</td></tr>
+</tbody></table></div>
+        <h2 id="diseno">Diseño</h2>
+<h3>El bloque</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Campo</th><th>Valores</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>connector</code></td><td>Clave de <code>CONECTORES</code></td><td>Qué código la trae</td></tr>
+<tr><td><code>schedule</code></td><td>Vocabulario <code>update</code>: <code>daily</code>, <code>weekly</code>, <code>monthly</code>…</td><td>Cada cuánto se espera dato nuevo</td></tr>
+<tr><td><code>partition</code></td><td><code>day</code>, <code>month</code>, <code>snapshot</code>, <code>chain</code></td><td>Cómo se trocea. <code>chain</code> es el feed encadenado de PLACSP</td></tr>
+<tr><td><code>lookback</code></td><td>Entero, 0 por defecto</td><td>Particiones ya hechas que se releen por correcciones tardías</td></tr>
+<tr><td><code>runner</code></td><td><code>cloud</code>, <code>residential</code></td><td>Desde dónde responde el host</td></tr>
+<tr><td><code>tables</code></td><td>Lista de tablas</td><td>Qué alimenta; lo usa <code>rebuild</code></td></tr>
+<tr><td><code>pii</code></td><td><code>none</code>, <code>mask-natural-persons</code></td><td>Qué política aplica <code>parse</code></td></tr>
+<tr><td><code>checks</code></td><td><code>min_rows</code>, <code>key</code></td><td>Puertas de la fase 4</td></tr>
+</tbody></table></div>
+<p>Los valores nuevos (<code>partition</code>, <code>runner</code>, <code>pii</code>) entran en <code>schema/vocab.yaml</code> en el mismo commit, como pide la regla 6 del repo. <code>validate.py</code> comprueba además que <code>connector</code> existe y que cada tabla de <code>tables</code> está en <code>TABLAS</code>.</p>
+<p><code>build.py</code> lleva <code>ingest</code> a <code>catalog.json</code>. No se añade a <code>llms.txt</code> ni a la respuesta de <code>ficha()</code>: al agente le basta saber si la fuente está en el almacén, y eso lo dirá la cobertura en la fase 5.</p>
+
+<h3>Qué toca</h3>
+<p><code>due</code> no mira el reloj para decidir si corre. Calcula la diferencia entre lo que debería haber y lo que hay:</p>
+<ol>
+<li>Para cada ficha con <code>ingest</code>, <code>connector.discover(desde, hasta)</code> da las particiones esperadas. <code>desde</code> es la última hecha, o el valor de <code>--desde</code> en la primera carga; <code>hasta</code> es ayer.</li>
+<li>Se quitan las que el cursor da por hechas.</li>
+<li>Se añaden las últimas <code>lookback</code>, aunque estén hechas.</li>
+<li>Se filtra por <code>--runner</code> y se ordena de la más antigua a la más nueva.</li>
+</ol>
+<p>Una fuente <code>monthly</code> no pide nada hasta que cambia el mes. Una <code>irregular</code> pide una partición <code>snapshot</code> por día, que se resuelve con una petición condicional y casi siempre acaba en 304.</p>
+
+<h3>El comando</h3>
+<pre><code>fuentes-ingesta due [--runner cloud|residential] [--fuentes a,b] [--json]
+fuentes-ingesta run [--runner …] [--fuentes …] [--desde AAAA-MM-DD] [--minutos N]
+fuentes-ingesta status</code></pre>
+<ul>
+<li><code>run</code> sin argumentos ejecuta todo lo que devuelve <code>due</code>. Con <code>--minutos</code> para a tiempo y deja el resto para la siguiente.</li>
+<li>Código de salida: 0 si todo fue bien, 1 si alguna partición falló. Una fuente que falla no detiene a las demás, igual que el radar aísla fallos por fuente.</li>
+<li><code>status</code> resume, por fuente, la última partición hecha, el retraso frente a <code>schedule</code> y los fallos recientes.</li>
+<li><code>fuentes-almacen sync</code> se queda como alias de <code>fuentes-ingesta run</code> con las mismas opciones, para no romper a quien ya tiene un cron.</li>
+</ul>
+<p class="code-title">crontab (ejemplo para guides/almacen.md)</p>
+<pre><code><span class="hl-n">23</span> <span class="hl-n">6</span> * * *  FUENTES_ALMACEN=$HOME/almacen fuentes-ingesta run --minutos <span class="hl-n">45</span> &gt;&gt; $HOME/almacen/ingesta.log <span class="hl-n">2</span>&gt;&amp;<span class="hl-n">1</span></code></pre>
+        <h2 id="tareas">Tareas</h2>
+<ol>
+<li>Esquema, vocabulario y <code>validate.py</code> para <code>ingest</code>.</li>
+<li>Bloque <code>ingest</code> en <code>boe-api-sumario</code>, <code>borme-api-sumario</code>, <code>bdns-api</code>, <code>placsp-datos-abiertos</code> y <code>minetur-precios-carburantes</code>.</li>
+<li><code>scripts/ingesta.py</code>: <code>due</code> como función pura (catálogo, cursores y fecha de hoy entran por argumento) y <code>run</code> sobre los conectores.</li>
+<li>Entrada <code>fuentes-ingesta</code> en <code>pyproject.toml</code> y alias desde <code>sync</code>.</li>
+<li><code>build.py</code>, <code>guides/almacen.md</code> y la sección de flujo de trabajo del <code>CLAUDE.md</code>.</li>
+</ol>
+        <h2 id="comprobacion">Cómo se comprueba</h2>
+<ul>
+<li><strong>Sin red, en CI.</strong> <code>due</code> con un catálogo y unos cursores de prueba y una fecha fija: día normal, tres días sin ejecutar, cambio de mes, <code>lookback</code> de 3, filtro por runner. La salida es una lista exacta.</li>
+<li><strong>Tres días de cron reales.</strong> Con las cinco fuentes. El registro de ejecuciones no tiene huecos ni particiones repetidas sin motivo, y las tablas no tienen claves duplicadas.</li>
+<li><strong>Recuperación.</strong> Se salta un día a propósito. La ejecución siguiente trae los dos.</li>
+<li><strong>Validación.</strong> Una ficha con <code>connector</code> inexistente o un <code>runner</code> fuera del vocabulario hace fallar <code>validate.py</code>.</li>
+</ul>
+        <h2 id="riesgos">Riesgos</h2>
+<ul>
+<li><strong>MINETUR corta desde algunas redes.</strong> Carburantes fallará a veces. El aislamiento por fuente y el reintento al día siguiente lo cubren; el histórico por fecha del servicio permite recuperar el día.</li>
+<li><strong>PLACSP no encaja en «un día».</strong> Su partición es la página del feed y su cursor son las páginas vistas. Por eso existe <code>chain</code>. Si complica <code>due</code>, PLACSP conserva su bucle propio detrás de la interfaz.</li>
+<li><strong>Límites de las fuentes.</strong> Recuperar muchos días de golpe multiplica las peticiones. <code>--minutos</code> y el orden de antigua a nueva lo acotan; no se añade paralelismo.</li>
+</ul>
+        <h2 id="pendiente">Pendiente</h2>
+<div class="notice notice-pending"><span class="notice-title">Pendiente</span>
+<p>Si <code>lookback</code> de la BDNS debe ser 3 u otro valor. No hay medida de cuántos días después se corrigen las altas. Se puede medir comparando el raw de un mismo día bajado en fechas distintas, que es justo lo que la fase 2 permite.</p></div>
+        <hr />
+        <p><a href="../arquitectura-e2e.html">Arquitectura</a> · <a href="fase-2-raw-y-estado.html">← Fase 2</a> · <a href="fase-4-calidad-y-publicacion.html">Fase 4 →</a></p>
+      </article>
+
+      <footer class="doc-footer">
+        <span>Fuente: docs/arquitectura/fases/fase-3-contrato-y-planificador.html</span>
+        <span>asprog-design-system</span>
+      </footer>
+    </div>
+
+    <script>
+      document.querySelector('.doc-theme').addEventListener('click', function () {
+        var r = document.documentElement, t = r.getAttribute('data-theme');
+        var isDark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = isDark ? 'light' : 'dark';
+        r.setAttribute('data-theme', next);
+        try { localStorage.setItem('tema', next); } catch (e) {}
+      });
+    </script>
+  </body>
+</html>
