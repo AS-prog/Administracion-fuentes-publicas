@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>MCP 2026-07-28</title>
+    <meta name="claude:search" content="Informe técnico sobre la revisión 2026-07-28 del Model Context Protocol y el SDK de Python 2.x, contrastado con un servidor MCP de datos públicos. Tablas de cambios, extensiones oficiales, pruebas del servidor y recomendaciones por fase. Documento de arquitectura sobrio, de una columna, con índice." />
     <meta name="description" content="Qué cambia en la revisión 2026-07-28 de MCP y en el SDK de Python 2.x, y qué implica para el servidor de datos públicos y la arquitectura del PR 1." />
     <!-- single:style v0.27.0 fonts=google sha256=2c15027af6d70640665e2c57de8c30c37871f319feafd0e57ccf47c1527efc98 -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -692,6 +693,16 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
           <li><strong>Lo que se pierde:</strong> las anotaciones por herramienta (<code>readOnlyHint</code>, <code>destructiveHint</code>) y los permisos por herramienta del cliente quedan en <code>ejecutar</code>. Mientras todo sea de lectura, <code>ejecutar</code> se anota como solo lectura y no hay problema. Cada uso cuesta dos llamadas en vez de una; la evaluación debe medir si el ahorro de definiciones lo compensa.</li>
           <li><strong>Índice:</strong> mil herramientas no se escriben a mano. Las familias genéricas de la fase 6 (CKAN, Socrata, PC-Axis, Opendatasoft) y las fichas generan las herramientas internas con su esquema; <code>validate.py</code> comprueba que cada una tiene esquema y ejemplo ejecutado.</li>
         </ul>
+        <h3>Lo que dice la medición de Firegoat</h3>
+        <p><a href="https://firegoat.ai/blog/mcp-tool-design">«What makes a great MCP server?»</a> (Firegoat, 2026-11-30) midió tres versiones del servidor MCP de GitHub con Claude Code y Sonnet 5.5, 36 ejecuciones. Un repositorio, un arnés y un modelo, como avisa el propio artículo. Sus resultados, aplicados a <code>buscar</code> y <code>ejecutar</code>:</p>
+        <ul>
+          <li><strong>Juntar herramientas no costó acierto ni tokens</strong> (detrás de un parámetro <code>method</code>, cero errores de método o parámetro). Respalda <code>ejecutar(herramienta, argumentos)</code>.</li>
+          <li><strong>Pesan más los turnos que el tamaño del esquema.</strong> Las definiciones más grandes dieron el menor total porque pedían menos turnos. Es el riesgo del patrón: <code>buscar</code> antes de cada <code>ejecutar</code> añade un turno. Mitigación: que <code>buscar</code> devuelva el esquema y una llamada de ejemplo lista para pasar a <code>ejecutar</code>, y que las herramientas más usadas aparezcan ya en la descripción de <code>ejecutar</code> para saltarse la búsqueda.</li>
+          <li><strong>Devolver el dato que el agente necesita después.</strong> Un campo más eliminó todas las búsquedas repetidas. Coincide con nuestra séptima tanda: una pregunta que encadena tres trampas pide una función, no frases.</li>
+          <li><strong>Una respuesta vacía echa al agente del servidor.</strong> Nuestro <code>{"error", "pista"}</code> va en esa línea; un resultado vacío también debe decir por qué y qué probar.</li>
+          <li><strong>39 de 40 errores fueron límites de cuota</strong> por buscar elemento a elemento. Con fuentes que devuelven 429 (AEMET), las herramientas internas deben aceptar lotes.</li>
+        </ul>
+        <p>Conclusión: el patrón de dos herramientas se sostiene, pero se mide por turnos y tokens por tarea, no por el tamaño de <code>tools/list</code>. La tanda de evaluación debe comparar con el servidor actual en las mismas tareas.</p>
         <h3>Interfaz generativa con MCP Apps</h3>
         <ul>
           <li><strong>Cómo engancha:</strong> en MCP Apps la interfaz cuelga de una herramienta por <code>_meta.ui.resourceUri</code>, fijo en su definición. Con dos herramientas públicas, la app cuelga de <code>ejecutar</code>: un único <code>ui://analitica/app.html</code> genérico.</li>
@@ -765,6 +776,7 @@ a.tag:hover { color: var(--ink); border-color: var(--ink); }
           <li><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/tree/main/seps">SEP</a> 2127, 2322, 2549, 2567, 2575, 2577, 2596, 2640, 2663, 3392, 3398 y 3415; <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/extensions/overview.mdx">tabla de extensiones</a>.</li>
           <li><a href="https://github.com/modelcontextprotocol/python-sdk">SDK de Python</a>: <code>docs/whats-new.md</code>, <code>docs/run/deploy.md</code>, <code>docs/client/caching.md</code>, <code>docs/advanced/skills.md</code>, <code>docs/advanced/apps.md</code>; versiones en <a href="https://pypi.org/project/mcp/">PyPI</a>.</li>
           <li><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/extensions/apps/overview.mdx">MCP Apps</a>.</li>
+          <li><a href="https://firegoat.ai/blog/mcp-tool-design">Firegoat, «What makes a great MCP server?», 2026-11-30</a>.</li>
           <li><a href="https://github.com/modelcontextprotocol/registry">Registro</a>: <code>docs/reference/server-json/</code>.</li>
           <li><a href="https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation">Linux Foundation: creación de la Agentic AI Foundation</a> y <a href="https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/">blog de MCP, 2025-12-09</a>.</li>
         </ul>
